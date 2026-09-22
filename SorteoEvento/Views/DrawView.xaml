@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SorteoEvento.Views.DrawView"
+             Title="Sorteo">
+    <ContentPage.Content>
+        <ScrollView>
+            <StackLayout>
+                <Grid
+                    ColumnSpacing="10"
+                    Margin="20,30,20,30">
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <Grid
+                        Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Image
+                            WidthRequest="300"
+                            Source="logo_escorial.png"
+                            Grid.Column="1" />
+                        <!--<Image
+                            WidthRequest="400"
+                            Source="logo_janos.png"
+                            Grid.Column="2"/>-->
+                    </Grid>
+                    <Grid
+                        Margin="0, 50, 0, 0"
+                        Grid.Row="1"
+                        ColumnSpacing="20"
+                        RowSpacing="40">
+                        <Grid.RowDefinitions>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="2*"/>
+                        </Grid.ColumnDefinitions>
+                        <Entry
+                            FontAttributes="Bold"
+                            FontSize="Title"
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            WidthRequest="1000"
+                            x:Name="PremioEntry"
+                            Placeholder="Premio" />
+                        <Button
+                            x:Name="SortearButton"
+                            Text="🍀SORTEAR🍀"
+                            FontSize="Title"
+                            Grid.Column="0"
+                            Grid.ColumnSpan="2"
+                            WidthRequest="1000"
+                            Clicked="SortearButton_Clicked"
+                            Grid.Row="1"/>
+                        <Label
+                            x:Name="GanadorLabel"
+                            Text="🎉🎊GANADOR🎊🎉"
+                            IsVisible="False"
+                            Grid.Row="3"
+                            FontSize="Header"
+                            Grid.Column="0"
+                            HorizontalTextAlignment="Center"
+                            Grid.ColumnSpan="2"/>
+                        <Label
+                            x:Name="NombreGanadorLabel"
+                            Grid.Row="4"
+                            Grid.Column="0"
+                            FontSize="Header"
+                            HorizontalTextAlignment="Center"/>
+                        <Label
+                            x:Name="CodigoGanadorLabel"
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            FontSize="Header"
+                            HorizontalTextAlignment="Center" />
+                    </Grid>
+                </Grid>
+            </StackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>
