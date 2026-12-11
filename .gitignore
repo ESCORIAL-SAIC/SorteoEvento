@@ -509,3 +509,6 @@ local.properties
 *.rdp
 *.publishsettings
 *.pubxml.user
+reports/
+artefacto/
+pub/
