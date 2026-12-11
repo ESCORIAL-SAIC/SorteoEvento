@@ -7,7 +7,27 @@ public partial class ConfigView : UserControl
 {
     Evento? _evento;
 
-    public ConfigView() => InitializeComponent();
+    public event Func<Evento, Task>? EventoCreado;
+
+    public ConfigView()
+    {
+        InitializeComponent();
+        EvFecha.SelectedDate = DateTimeOffset.Now;
+    }
+
+    private async void EventoCrear_Click(object? s, RoutedEventArgs e) => await Ejecutar(async () =>
+    {
+        if (string.IsNullOrWhiteSpace(EvDesc.Text) || EvFecha.SelectedDate is not { } f)
+        { EstadoLabel.Text = "Faltan descripción o fecha."; return; }
+        var ev = await Api.CrearEvento(new Evento
+        {
+            Descripcion = EvDesc.Text.Trim(),
+            Ubicacion = EvUbic.Text?.Trim() ?? "",
+            Fecha = DateOnly.FromDateTime(f.DateTime)
+        });
+        EvDesc.Text = EvUbic.Text = "";
+        if (EventoCreado is not null) await EventoCreado(ev);
+    });
 
     public async Task Cargar(Evento ev)
     {

@@ -8,6 +8,7 @@ public class Evento
     public int Id { get; set; }
     public string Descripcion { get; set; } = "";
     public string Ubicacion { get; set; } = "";
+    public DateOnly Fecha { get; set; }
     public override string ToString() => Descripcion;
 }
 
@@ -66,6 +67,12 @@ public static class Api
     }
 
     public static Task<List<Evento>> Eventos() => Lista<Evento>("api/evento");
+    public static async Task<Evento> CrearEvento(Evento e)
+    {
+        var r = await C.PostAsJsonAsync("api/evento", e);
+        await Ok(r);
+        return (await r.Content.ReadFromJsonAsync<Evento>())!;
+    }
     public static Task<List<Asistente>> Asistentes(int eventoId) => Lista<Asistente>($"api/evento/{eventoId}/asistentes");
     public static Task<List<Sorteo>> Sorteos() => Lista<Sorteo>("api/sorteo");
     public static Task<List<Premio>> Premios(int eventoId, bool soloActivos = false) =>
