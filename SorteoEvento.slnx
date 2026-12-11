@@ -7,4 +7,5 @@
     <Platform Solution="*|x64" Project="x64" />
     <Deploy />
   </Project>
+  <Project Path="SorteoEvento.Tests/SorteoEvento.Tests.csproj" />
 </Solution>
