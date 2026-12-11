@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SorteoEvento.Views.DrawView">
+  <ScrollViewer>
+    <StackPanel Spacing="30" Margin="20" HorizontalAlignment="Center" Width="1000">
+      <Image Source="avares://SorteoEvento/Resources/Images/logo_escorial.png" Width="300"/>
+      <ComboBox x:Name="PremioCombo" FontSize="26" FontWeight="Bold" HorizontalAlignment="Stretch"
+                PlaceholderText="Elegí un premio"/>
+      <Button x:Name="SortearButton" Content="🍀 SORTEAR 🍀" FontSize="26" HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center" Click="Sortear_Click"/>
+      <TextBlock x:Name="EstadoLabel" Foreground="Firebrick" HorizontalAlignment="Center" TextWrapping="Wrap"/>
+      <TextBlock x:Name="GanadorLabel" Text="🎉🎊 GANADOR 🎊🎉" IsVisible="False" FontSize="40"
+                 HorizontalAlignment="Center" RenderTransformOrigin="50%,50%"/>
+      <Grid ColumnDefinitions="2*,*">
+        <TextBlock x:Name="NombreLabel" FontSize="40" HorizontalAlignment="Center" RenderTransformOrigin="50%,50%"/>
+        <TextBlock x:Name="CodigoLabel" Grid.Column="1" FontSize="40" HorizontalAlignment="Center" RenderTransformOrigin="50%,50%"/>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

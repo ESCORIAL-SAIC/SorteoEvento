@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:SorteoEvento.Views"
+        x:Class="SorteoEvento.MainWindow"
+        Title="Sorteo Evento" Width="1100" Height="750" WindowStartupLocation="CenterScreen">
+  <DockPanel Margin="16">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,12">
+      <TextBlock Text="Evento:" VerticalAlignment="Center" FontSize="18"/>
+      <ComboBox x:Name="EventoCombo" MinWidth="350" FontSize="18" SelectionChanged="EventoCombo_Changed"/>
+      <ToggleSwitch x:Name="TemaSwitch" OnContent="Oscuro" OffContent="Claro" IsCheckedChanged="Tema_Changed"/>
+    </StackPanel>
+    <TabControl x:Name="Tabs">
+      <TabItem Header="Sorteo"><v:DrawView x:Name="Draw"/></TabItem>
+      <TabItem Header="Configuración"><v:ConfigView x:Name="Config"/></TabItem>
+      <TabItem Header="Servidor"><v:ServerView x:Name="Server"/></TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>
