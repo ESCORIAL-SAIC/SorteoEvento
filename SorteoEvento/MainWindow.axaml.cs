@@ -10,8 +10,15 @@ public partial class MainWindow : Window
         InitializeComponent();
         TemaSwitch.IsChecked = ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
         Server.Guardado += async () => { await CargarEventos(); Tabs.SelectedIndex = 0; };
+        Config.EventoCreado += async ev =>
+        {
+            await CargarEventos();
+            EventoCombo.SelectedItem = (EventoCombo.ItemsSource as List<Evento>)?.FirstOrDefault(x => x.Id == ev.Id);
+            Tabs.SelectedIndex = 0;
+        };
         Loaded += async (_, _) =>
         {
+            Accesos.CrearSiFalta();
             if (Settings.Configurado) await CargarEventos();
             else Tabs.SelectedIndex = 2; // primer arranque: pedir servidor
         };

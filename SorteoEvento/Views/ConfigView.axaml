@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SorteoEvento.Views.ConfigView">
-  <Grid ColumnDefinitions="*,*" Margin="10" ColumnSpacing="20" RowDefinitions="*,Auto">
+  <Grid ColumnDefinitions="*,*" Margin="10" ColumnSpacing="20" RowDefinitions="*,Auto,Auto">
     <StackPanel Spacing="8">
       <TextBlock Text="Premios" FontSize="20" FontWeight="Bold"/>
       <ListBox x:Name="PremiosList" Height="300" SelectionChanged="Premio_Selected"/>
@@ -27,6 +27,15 @@
         <Button Content="Eliminar" Click="NoPartEliminar_Click"/>
       </StackPanel>
     </StackPanel>
-    <TextBlock x:Name="EstadoLabel" Grid.Row="1" Grid.ColumnSpan="2" Foreground="Firebrick" TextWrapping="Wrap"/>
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="8" Margin="0,16,0,0">
+      <TextBlock Text="Nuevo evento" FontSize="20" FontWeight="Bold"/>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBox x:Name="EvDesc" Watermark="Descripción" Width="300"/>
+        <TextBox x:Name="EvUbic" Watermark="Ubicación" Width="250"/>
+        <DatePicker x:Name="EvFecha"/>
+        <Button Content="Crear evento" Click="EventoCrear_Click"/>
+      </StackPanel>
+    </StackPanel>
+    <TextBlock x:Name="EstadoLabel" Grid.Row="2" Grid.ColumnSpan="2" Foreground="Firebrick" TextWrapping="Wrap"/>
   </Grid>
 </UserControl>
