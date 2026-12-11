@@ -13,7 +13,6 @@ tar -C pub/linux-x64 -czf "$out/SorteoEvento-$v-linux-x64.tar.gz" .
 pv="${v/-/\~}"
 curl -fsSL https://github.com/goreleaser/nfpm/releases/download/v2.49.1/nfpm_2.49.1_Linux_x86_64.tar.gz | tar -xz nfpm
 chmod +x pub/linux-x64/SorteoEvento
-ln -sfn /opt/sorteoevento/SorteoEvento pub/sorteoevento
 cat > pub/sorteoevento.desktop <<DESK
 [Desktop Entry]
 Type=Application
@@ -34,7 +33,7 @@ contents:
   - src: pub/linux-x64/
     dst: /opt/sorteoevento/
     type: tree
-  - src: pub/sorteoevento
+  - src: /opt/sorteoevento/SorteoEvento
     dst: /usr/bin/sorteoevento
     type: symlink
   - src: pub/sorteoevento.desktop
