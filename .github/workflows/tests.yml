@@ -27,8 +27,6 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    env:
-      HAS_APP: ${{ secrets.CI_APP_ID != '' }}   # el if de un step no ve su propio env
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -42,21 +40,11 @@ jobs:
       - name: Tests
         run: dotnet test --logger "junit;LogFilePath=$GITHUB_WORKSPACE/reports/{assembly}.xml"
 
-      # Con una GitHub App de la org (secrets CI_APP_ID / CI_APP_PRIVATE_KEY) los checks
-      # aparecen sueltos, con el ícono de la app; sin ellos, agrupados bajo "Tests /".
-      - name: Token de la GitHub App
-        id: app-token
-        if: ${{ !cancelled() && env.HAS_APP == 'true' }}
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ secrets.CI_APP_ID }}
-          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
-
       - name: Checks "Tests" y uno por test
         if: ${{ !cancelled() }}
         uses: actions/github-script@v9
         with:
-          github-token: ${{ steps.app-token.outputs.token || github.token }}
+          github-token: ${{ github.token }}
           script: |
             const run = require('./.github/scripts/junit-check.js');
             //
