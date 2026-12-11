@@ -1,5 +1,7 @@
 using SorteoEvento;
 
+namespace SorteoEvento.Tests;
+
 public class ModelosTests
 {
     [Fact]
