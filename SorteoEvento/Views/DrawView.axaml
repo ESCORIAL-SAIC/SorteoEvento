@@ -8,6 +8,12 @@
                 PlaceholderText="Elegí un premio"/>
       <Button x:Name="SortearButton" Content="🍀 SORTEAR 🍀" FontSize="26" HorizontalAlignment="Stretch"
               HorizontalContentAlignment="Center" Click="Sortear_Click"/>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+        <Button x:Name="PresenteButton" Content="✅ PRESENTE" IsVisible="False" FontSize="26" HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" Click="Presente_Click"/>
+        <Button x:Name="AusenteButton" Grid.Column="1" Content="❌ AUSENTE" IsVisible="False" FontSize="26" HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center" Click="Ausente_Click"/>
+      </Grid>
       <TextBlock x:Name="EstadoLabel" Foreground="Firebrick" HorizontalAlignment="Center" TextWrapping="Wrap"/>
       <TextBlock x:Name="GanadorLabel" Text="🎉🎊 GANADOR 🎊🎉" IsVisible="False" FontSize="40"
                  HorizontalAlignment="Center" RenderTransformOrigin="50%,50%"/>
