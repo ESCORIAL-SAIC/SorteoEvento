@@ -5,7 +5,7 @@ namespace SorteoEvento;
 public static class Settings
 {
     const string Default = "http://app.escorial.com.ar:50000";
-    static readonly string Archivo = Path.Combine(
+    public static readonly string ArchivoConfig = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SorteoEvento", "config.json");
 
     public static HttpClient Client { get; private set; } = new();
@@ -18,8 +18,8 @@ public static class Settings
     {
         try
         {
-            if (File.Exists(Archivo) &&
-                JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Archivo)) is { } d &&
+            if (File.Exists(ArchivoConfig) &&
+                JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(ArchivoConfig)) is { } d &&
                 d.TryGetValue("url", out var u) && Uri.TryCreate(u, UriKind.Absolute, out _))
             {
                 Url = u;
@@ -66,7 +66,7 @@ public static class Settings
 
     static void Escribir()
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(Archivo)!);
-        File.WriteAllText(Archivo, JsonSerializer.Serialize(new { url = Url, tema = Tema }));
+        Directory.CreateDirectory(Path.GetDirectoryName(ArchivoConfig)!);
+        File.WriteAllText(ArchivoConfig, JsonSerializer.Serialize(new { url = Url, tema = Tema }));
     }
 }

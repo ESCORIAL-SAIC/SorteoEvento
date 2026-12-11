@@ -14,6 +14,15 @@ pv="${v/-/\~}"
 curl -fsSL https://github.com/goreleaser/nfpm/releases/download/v2.49.1/nfpm_2.49.1_Linux_x86_64.tar.gz | tar -xz nfpm
 chmod +x pub/linux-x64/SorteoEvento
 ln -sfn /opt/sorteoevento/SorteoEvento pub/sorteoevento
+cat > pub/sorteoevento.desktop <<DESK
+[Desktop Entry]
+Type=Application
+Name=Sorteo Evento
+Exec=/usr/bin/sorteoevento
+Icon=sorteoevento
+Terminal=false
+Categories=Utility;
+DESK
 cat > pub/nfpm.yaml <<YML
 name: sorteoevento
 arch: amd64
@@ -28,6 +37,10 @@ contents:
   - src: pub/sorteoevento
     dst: /usr/bin/sorteoevento
     type: symlink
+  - src: pub/sorteoevento.desktop
+    dst: /usr/share/applications/sorteoevento.desktop
+  - src: SorteoEvento/Resources/icono.png
+    dst: /usr/share/icons/hicolor/256x256/apps/sorteoevento.png
 YML
 for f in deb rpm; do ./nfpm package -f pub/nfpm.yaml -p $f -t "$out/"; done
 rm -rf pub nfpm
