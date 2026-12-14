@@ -1,0 +1,34 @@
+@inject Sesion Sesion
+
+<div class="login">
+    <form @onsubmit="Ingresar" @onsubmit:preventDefault>
+        <img src="img/logo_escorial.png" alt="Escorial" />
+        <h1>Sorteo de eventos</h1>
+        <label>Usuario
+            <input @bind="usuario" autocomplete="username" autofocus required />
+        </label>
+        <label>Clave
+            <input type="password" @bind="clave" autocomplete="current-password" required />
+        </label>
+        <button class="btn" disabled="@ocupado">Ingresar</button>
+        <p class="error" role="alert">@error</p>
+    </form>
+</div>
+
+@code {
+    string usuario = "", clave = "", error = "";
+    bool ocupado;
+
+    async Task Ingresar()
+    {
+        ocupado = true;
+        error = "";
+        try
+        {
+            Sesion.Iniciar(await Api.Login(usuario.Trim(), clave));
+            clave = "";
+        }
+        catch (Exception ex) { error = ex.Message; }
+        finally { ocupado = false; }
+    }
+}

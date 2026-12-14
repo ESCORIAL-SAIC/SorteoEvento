@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Uso: empaquetar.sh <version>  -> deja en artefacto/ zip (win), tar.gz, deb y rpm (linux).
+# Uso: empaquetar.sh <version>  -> deja en artefacto/ zip (win), tar.gz, deb y rpm (linux) y el zip del sitio web.
 set -euo pipefail
 v="$1"; out=artefacto; mkdir -p "$out"
 proj=SorteoEvento/SorteoEvento.csproj
 for rid in win-x64 linux-x64; do
   dotnet publish "$proj" -c Release -r "$rid" --self-contained -p:Version="$v" -p:DebugType=None -o "pub/$rid"
 done
+# Sitio web (Blazor WASM, estatico). El zip no lleva los .br/.gz: IIS sirve los archivos tal cual.
+dotnet publish SorteoEvento.Web/SorteoEvento.Web.csproj -c Release -p:Version="$v" -o pub/web
+(cd pub/web/wwwroot && zip -qr "../../../$out/SorteoEvento-Web-$v.zip" . -x "*.br" "*.gz")
 (cd pub/win-x64 && zip -qr "../../$out/SorteoEvento-$v-win-x64.zip" .)
 tar -C pub/linux-x64 -czf "$out/SorteoEvento-$v-linux-x64.tar.gz" .
 

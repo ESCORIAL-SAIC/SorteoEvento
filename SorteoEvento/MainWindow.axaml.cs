@@ -16,11 +16,16 @@ public partial class MainWindow : Window
             EventoCombo.SelectedItem = (EventoCombo.ItemsSource as List<Evento>)?.FirstOrDefault(x => x.Id == ev.Id);
             Tabs.SelectedIndex = 0;
         };
+        Settings.SesionVencida += () => Avalonia.Threading.Dispatcher.UIThread.Post(async () =>
+        {
+            Settings.Token(null);
+            if (await new LoginWindow().ShowDialog<bool>(this)) await CargarEventos(); else Close();
+        });
         Loaded += async (_, _) =>
         {
             Accesos.CrearSiFalta();
-            if (Settings.Configurado) await CargarEventos();
-            else Tabs.SelectedIndex = 2; // primer arranque: pedir servidor
+            if (!await new LoginWindow().ShowDialog<bool>(this)) { Close(); return; }
+            await CargarEventos();
         };
     }
 

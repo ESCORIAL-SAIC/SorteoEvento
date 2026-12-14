@@ -1,0 +1,142 @@
+@page "/"
+@inject Sesion Sesion
+
+<section class="panel">
+    <select @onchange="CambiarEvento" aria-label="Evento">
+        @foreach (var e in eventos)
+        {
+            <option value="@e.Id" selected="@(e.Id == eventoId)">@e.Descripcion</option>
+        }
+    </select>
+
+    <select @bind="premioId" disabled="@(fase != Fase.Libre)" aria-label="Premio">
+        <option value="0">Elegí un premio</option>
+        @foreach (var p in premios)
+        {
+            <option value="@p.Id" disabled="@(p.Disponibles <= 0)">@p.Descripcion (quedan @p.Disponibles/@p.Cantidad)</option>
+        }
+    </select>
+
+    @if (fase is Fase.Libre or Fase.Buscando)
+    {
+        <button class="btn grande" @onclick="Sortear" disabled="@(fase == Fase.Buscando || premioId == 0)">🍀 SORTEAR 🍀</button>
+    }
+    else if (fase == Fase.Decidiendo)
+    {
+        <div class="dos">
+            <button class="btn grande ok" @onclick="Confirmar" disabled="@(!Sesion.EsAdmin || ocupado)">✅ PRESENTE</button>
+            <button class="btn grande no" @onclick="NoEsta" disabled="@ocupado">❌ AUSENTE</button>
+        </div>
+        @if (!Sesion.EsAdmin)
+        {
+            <p class="aviso">Tu usuario no puede confirmar ganadores. Pedile a un administrador.</p>
+        }
+    }
+
+    <p class="error" role="alert">@error</p>
+
+    @if (candidato is not null)
+    {
+        <div class="ganador" aria-live="polite">
+            <div class="titulo">🎉🎊 GANADOR 🎊🎉</div>
+            <div class="datos">
+                <div class="nombre">@candidato.Nombre</div>
+                <div class="codigo">@candidato.Codigo</div>
+            </div>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(ok)) { <p class="exito" role="status">@ok</p> }
+</section>
+
+@code {
+    enum Fase { Libre, Buscando, Revelando, Decidiendo }
+
+    List<Evento> eventos = [];
+    List<Premio> premios = [];
+    readonly List<int> excluir = [];
+    Candidato? candidato;
+    Fase fase;
+    int eventoId, premioId;
+    bool ocupado;
+    string error = "", ok = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            eventos = await Api.Eventos();
+            eventoId = eventos.Any(e => e.Id == Sesion.EventoId) ? Sesion.EventoId : eventos.LastOrDefault()?.Id ?? 0;
+            await CargarPremios();
+        }
+        catch (Exception ex) { error = ex.Message; }
+    }
+
+    async Task CambiarEvento(ChangeEventArgs a)
+    {
+        eventoId = int.Parse((string)a.Value!);
+        await CargarPremios();
+    }
+
+    async Task CargarPremios()
+    {
+        Sesion.EventoId = eventoId;
+        Reiniciar();
+        premios = eventoId == 0 ? [] : await Api.Premios(eventoId, true);
+        premioId = premios.FirstOrDefault(p => p.Disponibles > 0)?.Id ?? 0;
+    }
+
+    void Reiniciar()
+    {
+        excluir.Clear();
+        candidato = null;
+        fase = Fase.Libre;
+        error = ok = "";
+    }
+
+    async Task Sortear()
+    {
+        ok = error = "";
+        fase = Fase.Buscando;
+        candidato = null;
+        try
+        {
+            candidato = await Api.Sortear(eventoId, premioId, excluir);
+            if (candidato is null) { error = "No quedan asistentes presentes."; fase = Fase.Libre; return; }
+            fase = Fase.Revelando;
+            StateHasChanged();
+            await Task.Delay(3200); // lo que dura la animación CSS
+            fase = Fase.Decidiendo;
+        }
+        catch (Exception ex) { error = ex.Message; fase = Fase.Libre; candidato = null; }
+    }
+
+    async Task NoEsta()
+    {
+        excluir.Add(candidato!.Id);
+        await Sortear();
+    }
+
+    async Task Confirmar()
+    {
+        var p = premios.First(x => x.Id == premioId);
+        ocupado = true;
+        error = "";
+        try
+        {
+            await Api.GuardarSorteo(new Sorteo
+            {
+                AsistenteId = candidato!.Id, EventoId = eventoId.ToString(),
+                PremioId = p.Id, Premio = p.Descripcion,
+            });
+            ok = $"Confirmado: {candidato.Nombre} ganó {p.Descripcion}.";
+            excluir.Clear();
+            candidato = null;
+            fase = Fase.Libre;
+            premios = await Api.Premios(eventoId, true);
+            premioId = premios.Any(x => x.Id == premioId && x.Disponibles > 0) ? premioId
+                : premios.FirstOrDefault(x => x.Disponibles > 0)?.Id ?? 0;
+        }
+        catch (Exception ex) { error = ex.Message; }
+        finally { ocupado = false; }
+    }
+}

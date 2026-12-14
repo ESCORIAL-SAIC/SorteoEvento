@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using System.Text.Json;
 
 namespace SorteoEvento.Views;
 
@@ -17,6 +16,7 @@ public partial class DrawView : UserControl
     {
         _evento = ev;
         _pendiente = null;
+        _excluir.Clear();
         Decidiendo(false);
         Estado("");
         NombreLabel.Text = CodigoLabel.Text = "";
@@ -29,17 +29,9 @@ public partial class DrawView : UserControl
         catch (Exception ex) { Estado(ex.Message); }
     }
 
-    // ponytail: ausentes en JSON local por PC; si se sortea desde varias PCs, pasar a tabla en la API.
-    static readonly string AusentesPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SorteoEvento", "ausentes.json");
+    readonly List<int> _excluir = [];
 
-    static Dictionary<int, HashSet<int>> LeerAusentes()
-    {
-        try { return JsonSerializer.Deserialize<Dictionary<int, HashSet<int>>>(File.ReadAllText(AusentesPath)) ?? new(); }
-        catch { return new(); }
-    }
-
-    Asistente? _pendiente;
+    Candidato? _pendiente;
     Premio? _premio;
 
     private void Sortear_Click(object? s, RoutedEventArgs e)
@@ -50,6 +42,7 @@ public partial class DrawView : UserControl
             return;
         }
         _premio = premio;
+        _excluir.Clear();
         Sortear();
     }
 
@@ -76,15 +69,7 @@ public partial class DrawView : UserControl
     private void Ausente_Click(object? s, RoutedEventArgs e)
     {
         if (_evento is null || _pendiente is null) return;
-        try
-        {
-            var all = LeerAusentes();
-            if (!all.TryGetValue(_evento.Id, out var set)) all[_evento.Id] = set = new();
-            set.Add(_pendiente.Id);
-            Directory.CreateDirectory(Path.GetDirectoryName(AusentesPath)!);
-            File.WriteAllText(AusentesPath, JsonSerializer.Serialize(all));
-        }
-        catch (Exception ex) { Estado(ex.Message); return; }
+        _excluir.Add(_pendiente.Id);
         _pendiente = null;
         Sortear();
     }
@@ -99,15 +84,8 @@ public partial class DrawView : UserControl
             Decidiendo(false);
             NombreLabel.Text = CodigoLabel.Text = "";
             GanadorLabel.IsVisible = false;
-            var ganadores = (await Api.Sorteos()).Where(x => x.EventoId == _evento.Id.ToString()).Select(x => x.AsistenteId).ToHashSet();
-            var excluidos = (await Api.NoParticipan(_evento.Id)).Select(n => n.Nombre.ToUpperInvariant()).ToHashSet();
-            var ausentes = LeerAusentes().GetValueOrDefault(_evento.Id) ?? new();
-            var candidatos = (await Api.Asistentes(_evento.Id))
-                .Where(a => !ganadores.Contains(a.Id) && !ausentes.Contains(a.Id) && !excluidos.Contains((a.Nombre ?? "").Trim().ToUpperInvariant()))
-                .ToList();
-            if (candidatos.Count == 0) { Estado("No quedan asistentes presentes."); return; }
-
-            var g = candidatos[Random.Shared.Next(candidatos.Count)];
+            var g = await Api.Sortear(_evento.Id, _premio.Id, _excluir);
+            if (g is null) { Estado("No quedan asistentes presentes."); return; }
 
             GanadorLabel.IsVisible = true;
             await Escalar(GanadorLabel, 1, 1.4, 600);
