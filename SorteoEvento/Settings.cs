@@ -4,12 +4,13 @@ namespace SorteoEvento;
 
 public static class Settings
 {
-    const string Default = "http://app.escorial.com.ar:50000";
     public static readonly string ArchivoConfig = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SorteoEvento", "config.json");
 
     public static HttpClient Client { get; private set; } = new();
-    public static string Url { get; private set; } = Default;
+    public static string Url { get; private set; } = "";
+    static string? _token;
+    public static event Action? SesionVencida;
     public static bool Configurado { get; private set; }
     // "claro" | "oscuro" | "" (= tema del sistema)
     public static string Tema { get; private set; } = "";
@@ -20,7 +21,8 @@ public static class Settings
         {
             if (File.Exists(ArchivoConfig) &&
                 JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(ArchivoConfig)) is { } d &&
-                d.TryGetValue("url", out var u) && Uri.TryCreate(u, UriKind.Absolute, out _))
+                d.TryGetValue("url", out var u) && Uri.TryCreate(u, UriKind.Absolute, out _) &&
+                !u.Contains("app.escorial.com.ar"))
             {
                 Url = u;
                 Configurado = true;
@@ -31,13 +33,30 @@ public static class Settings
         Client = Crear(Url);
     }
 
+    sealed class H() : DelegatingHandler(new HttpClientHandler())
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage q, CancellationToken ct)
+        {
+            var r = await base.SendAsync(q, ct);
+            if (r.StatusCode == System.Net.HttpStatusCode.Unauthorized && q.RequestUri?.AbsolutePath.EndsWith("auth/login") == false)
+                SesionVencida?.Invoke();
+            return r;
+        }
+    }
+
+    public static void Token(string? t)
+    {
+        _token = t;
+        Client.DefaultRequestHeaders.Authorization = t is null ? null : new("Bearer", t);
+    }
+
     static HttpClient Crear(string url) =>
-        new() { BaseAddress = new Uri(url.TrimEnd('/') + "/"), Timeout = TimeSpan.FromSeconds(15) };
+        new(new H()) { BaseAddress = new Uri(url.TrimEnd('/') + "/"), Timeout = TimeSpan.FromSeconds(15) };
 
     public static async Task<string?> Probar(string url)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || (u.Scheme != "http" && u.Scheme != "https"))
-            return "URL inválida. Ejemplo: http://servidor:50000";
+            return "URL inválida. Ejemplo: https://servidor";
         try
         {
             using var c = Crear(url);
@@ -55,6 +74,7 @@ public static class Settings
         Url = url;
         Configurado = true;
         Client = Crear(url);
+        Token(_token);
         Escribir();
     }
 
