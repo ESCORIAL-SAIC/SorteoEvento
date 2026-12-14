@@ -44,6 +44,7 @@ public class Sorteo
     public int AsistenteId { get; set; }
     public string EventoId { get; set; } = "";
     public int? PremioId { get; set; }
+    public int NumeroAsignado { get; set; }
     public string Premio { get; set; } = "";
 }
 
@@ -51,7 +52,9 @@ public record Candidato(int Id, string? Codigo, string? Nombre);
 
 public static class Api
 {
-    static HttpClient C => Settings.Client;
+    // Lo asigna el host: Settings (escritorio) o Program (web).
+    public static HttpClient Cliente { get; set; } = null!;
+    static HttpClient C => Cliente;
 
     static async Task<List<T>> Lista<T>(string url)
     {
@@ -65,15 +68,23 @@ public static class Api
     {
         if (r.IsSuccessStatusCode) return;
         var msg = await r.Content.ReadAsStringAsync();
-        if (r.StatusCode == HttpStatusCode.Forbidden && string.IsNullOrWhiteSpace(msg)) msg = "Sin permiso (requiere Administrador).";
-        throw new Exception(string.IsNullOrWhiteSpace(msg) ? r.ReasonPhrase : msg.Trim('"'));
+        if (string.IsNullOrWhiteSpace(msg))
+            msg = r.StatusCode switch
+            {
+                HttpStatusCode.Forbidden => "Sin permiso (requiere Administrador).",
+                HttpStatusCode.TooManyRequests => "Demasiados intentos, esperá un minuto.",
+                HttpStatusCode.ServiceUnavailable => "La autenticación no está configurada en el servidor.",
+                _ => r.ReasonPhrase,
+            };
+        throw new Exception(msg!.Trim('"'));
     }
 
-    public static async Task Login(string usuario, string clave)
+    /// <summary>Devuelve el JWT; guardarlo y mandarlo como Bearer es cosa del host.</summary>
+    public static async Task<string> Login(string usuario, string clave)
     {
         var r = await C.PostAsJsonAsync("api/auth/login", new { usuario, clave });
         await Ok(r);
-        Settings.Token((await r.Content.ReadFromJsonAsync<Dictionary<string, string>>())!["token"]);
+        return (await r.Content.ReadFromJsonAsync<Dictionary<string, string>>())!["token"];
     }
 
     public static async Task<Candidato?> Sortear(int eventoId, int premioId, List<int> excluirIds)

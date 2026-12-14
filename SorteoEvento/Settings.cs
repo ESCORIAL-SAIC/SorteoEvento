@@ -7,7 +7,7 @@ public static class Settings
     public static readonly string ArchivoConfig = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SorteoEvento", "config.json");
 
-    public static HttpClient Client { get; private set; } = new();
+    public static HttpClient Client { get => Api.Cliente; private set => Api.Cliente = value; }
     public static string Url { get; private set; } = "";
     static string? _token;
     public static event Action? SesionVencida;

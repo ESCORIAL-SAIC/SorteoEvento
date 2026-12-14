@@ -1,0 +1,30 @@
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject Sesion Sesion
+
+@if (!Sesion.Activa)
+{
+    <Login />
+}
+else
+{
+    <header class="top">
+        <img src="img/logo_escorial.png" alt="Escorial" />
+        <nav>
+            <NavLink href="" Match="NavLinkMatch.All">Sorteo</NavLink>
+            @if (Sesion.EsAdmin)
+            {
+                <NavLink href="config">Configuración</NavLink>
+            }
+        </nav>
+        <span class="quien">@Sesion.Nombre</span>
+        <button class="btn btn-claro" @onclick="Sesion.Cerrar">Salir</button>
+    </header>
+    <main>@Body</main>
+}
+
+@code {
+    protected override void OnInitialized() => Sesion.Cambio += Refrescar;
+    void Refrescar() => InvokeAsync(StateHasChanged);
+    public void Dispose() => Sesion.Cambio -= Refrescar;
+}

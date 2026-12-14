@@ -1,0 +1,141 @@
+@page "/config"
+@inject Sesion Sesion
+
+@if (!Sesion.EsAdmin)
+{
+    <p class="aviso">Solo para administradores.</p>
+    return;
+}
+
+<section class="panel ancho">
+    <p class="error" role="alert">@error</p>
+
+    <h2>Nuevo evento</h2>
+    <form class="fila" @onsubmit="CrearEvento" @onsubmit:preventDefault>
+        <input @bind="evDesc" placeholder="Descripción" required />
+        <input @bind="evUbic" placeholder="Ubicación" />
+        <input type="date" @bind="evFecha" required />
+        <button class="btn">Crear</button>
+    </form>
+
+    <h2>Evento</h2>
+    <select @onchange="CambiarEvento" aria-label="Evento">
+        @foreach (var e in eventos)
+        {
+            <option value="@e.Id" selected="@(e.Id == eventoId)">@e.Descripcion</option>
+        }
+    </select>
+
+    <h2>Premios</h2>
+    <ul class="lista">
+        @foreach (var p in premios)
+        {
+            <li class="@(p.Id == premioSel.Id ? "sel" : "")" @onclick="() => ElegirPremio(p)">@p</li>
+        }
+    </ul>
+    <form class="fila" @onsubmit="GuardarPremio" @onsubmit:preventDefault>
+        <input @bind="premioSel.Descripcion" placeholder="Descripción" required />
+        <input type="number" min="1" @bind="premioSel.Cantidad" aria-label="Cantidad" />
+        <label class="check"><input type="checkbox" @bind="premioSel.Activo" /> Activo</label>
+        <button class="btn">Guardar</button>
+        <button type="button" class="btn btn-claro" @onclick="() => ElegirPremio(null)">Nuevo</button>
+        <button type="button" class="btn no" disabled="@(premioSel.Id == 0)" @onclick="BorrarPremio">Eliminar</button>
+    </form>
+
+    <h2>No participan</h2>
+    <ul class="lista">
+        @foreach (var n in noPart)
+        {
+            <li class="@(n.Id == noSel.Id ? "sel" : "")" @onclick="() => ElegirNo(n)">@n</li>
+        }
+    </ul>
+    <form class="fila" @onsubmit="GuardarNo" @onsubmit:preventDefault>
+        <input @bind="noSel.Nombre" placeholder="Nombre" required />
+        <button class="btn">Guardar</button>
+        <button type="button" class="btn btn-claro" @onclick="() => ElegirNo(null)">Nuevo</button>
+        <button type="button" class="btn no" disabled="@(noSel.Id == 0)" @onclick="BorrarNo">Eliminar</button>
+    </form>
+</section>
+
+@code {
+    List<Evento> eventos = [];
+    List<Premio> premios = [];
+    List<NoParticipa> noPart = [];
+    Premio premioSel = new();
+    NoParticipa noSel = new();
+    int eventoId;
+    string evDesc = "", evUbic = "", error = "";
+    DateTime evFecha = DateTime.Today;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sesion.EsAdmin) return;
+        await Ejecutar(async () =>
+        {
+            eventos = await Api.Eventos();
+            eventoId = eventos.Any(e => e.Id == Sesion.EventoId) ? Sesion.EventoId : eventos.LastOrDefault()?.Id ?? 0;
+            await Recargar();
+        });
+    }
+
+    async Task Ejecutar(Func<Task> accion)
+    {
+        error = "";
+        try { await accion(); }
+        catch (Exception ex) { error = ex.Message; }
+    }
+
+    async Task Recargar()
+    {
+        Sesion.EventoId = eventoId;
+        premios = eventoId == 0 ? [] : await Api.Premios(eventoId);
+        noPart = eventoId == 0 ? [] : await Api.NoParticipan(eventoId);
+        ElegirPremio(null);
+        ElegirNo(null);
+    }
+
+    Task CambiarEvento(ChangeEventArgs a) => Ejecutar(async () =>
+    {
+        eventoId = int.Parse((string)a.Value!);
+        await Recargar();
+    });
+
+    Task CrearEvento() => Ejecutar(async () =>
+    {
+        var ev = await Api.CrearEvento(new Evento
+        {
+            Descripcion = evDesc.Trim(), Ubicacion = evUbic.Trim(), Fecha = DateOnly.FromDateTime(evFecha),
+        });
+        evDesc = evUbic = "";
+        eventos = await Api.Eventos();
+        eventoId = ev.Id;
+        await Recargar();
+    });
+
+    void ElegirPremio(Premio? p) =>
+        premioSel = p is null ? new() : new() { Id = p.Id, EventoId = p.EventoId, Descripcion = p.Descripcion, Cantidad = p.Cantidad, Activo = p.Activo };
+
+    void ElegirNo(NoParticipa? n) =>
+        noSel = n is null ? new() : new() { Id = n.Id, EventoId = n.EventoId, Nombre = n.Nombre };
+
+    Task GuardarPremio() => Ejecutar(async () =>
+    {
+        premioSel.EventoId = eventoId;
+        premioSel.Descripcion = premioSel.Descripcion.Trim();
+        await Api.GuardarPremio(premioSel);
+        await Recargar();
+    });
+
+    // Si ya se sorteó, la API lo da de baja (inactivo) en vez de borrarlo.
+    Task BorrarPremio() => Ejecutar(async () => { await Api.BorrarPremio(premioSel.Id); await Recargar(); });
+
+    Task GuardarNo() => Ejecutar(async () =>
+    {
+        noSel.EventoId = eventoId;
+        noSel.Nombre = noSel.Nombre.Trim();
+        await Api.GuardarNoParticipa(noSel);
+        await Recargar();
+    });
+
+    Task BorrarNo() => Ejecutar(async () => { await Api.BorrarNoParticipa(noSel.Id); await Recargar(); });
+}

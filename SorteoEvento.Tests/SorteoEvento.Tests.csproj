@@ -20,5 +20,8 @@
 
   <ItemGroup>
     <ProjectReference Include="../SorteoEvento/SorteoEvento.csproj" />
+    <!-- Solo Sesion.cs de la web: referenciar el proyecto duplicaría Api.cs (tipos ambiguos). -->
+    <Compile Include="../SorteoEvento.Web/Sesion.cs" Link="Sesion.cs" />
+    <PackageReference Include="Microsoft.JSInterop" Version="10.0.0" />
   </ItemGroup>
 </Project>
