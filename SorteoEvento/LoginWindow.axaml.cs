@@ -25,7 +25,7 @@ public partial class LoginWindow : Window
                 if (err is not null) { ErrorLabel.Text = err; return; }
                 Settings.Guardar(url);
             }
-            await Api.Login((UsuarioBox.Text ?? "").Trim(), ClaveBox.Text ?? "");
+            Settings.Token(await Api.Login((UsuarioBox.Text ?? "").Trim(), ClaveBox.Text ?? ""));
             ClaveBox.Text = "";
             Close(true);
         }
