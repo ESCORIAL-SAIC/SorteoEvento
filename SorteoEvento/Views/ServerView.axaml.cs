@@ -29,6 +29,7 @@ public partial class ServerView : UserControl
             return;
         }
         Settings.Guardar(url);
+        Settings.Token(null);
         EstadoLabel.Foreground = Brushes.SeaGreen;
         EstadoLabel.Text = "Conectado y guardado.";
         Guardado?.Invoke();

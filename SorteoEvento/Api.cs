@@ -47,6 +47,8 @@ public class Sorteo
     public string Premio { get; set; } = "";
 }
 
+public record Candidato(int Id, string? Codigo, string? Nombre);
+
 public static class Api
 {
     static HttpClient C => Settings.Client;
@@ -63,7 +65,23 @@ public static class Api
     {
         if (r.IsSuccessStatusCode) return;
         var msg = await r.Content.ReadAsStringAsync();
+        if (r.StatusCode == HttpStatusCode.Forbidden && string.IsNullOrWhiteSpace(msg)) msg = "Sin permiso (requiere Administrador).";
         throw new Exception(string.IsNullOrWhiteSpace(msg) ? r.ReasonPhrase : msg.Trim('"'));
+    }
+
+    public static async Task Login(string usuario, string clave)
+    {
+        var r = await C.PostAsJsonAsync("api/auth/login", new { usuario, clave });
+        await Ok(r);
+        Settings.Token((await r.Content.ReadFromJsonAsync<Dictionary<string, string>>())!["token"]);
+    }
+
+    public static async Task<Candidato?> Sortear(int eventoId, int premioId, List<int> excluirIds)
+    {
+        var r = await C.PostAsJsonAsync("api/sorteo/sortear", new { eventoId, premioId, excluirIds });
+        if (r.StatusCode == HttpStatusCode.NotFound) return null;
+        await Ok(r);
+        return await r.Content.ReadFromJsonAsync<Candidato>();
     }
 
     public static Task<List<Evento>> Eventos() => Lista<Evento>("api/evento");

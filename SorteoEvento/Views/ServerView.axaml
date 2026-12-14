@@ -4,7 +4,7 @@
   <StackPanel Spacing="12" Margin="20" MaxWidth="600" HorizontalAlignment="Left">
     <TextBlock Text="Configuración del servidor" FontSize="22" FontWeight="Bold"/>
     <TextBlock Text="Indicá la dirección de la API antes de empezar." TextWrapping="Wrap"/>
-    <TextBox x:Name="UrlBox" Watermark="http://servidor:50000"/>
+    <TextBox x:Name="UrlBox" Watermark="https://servidor"/>
     <Button x:Name="GuardarButton" Content="Probar y guardar" Click="Guardar_Click"/>
     <TextBlock x:Name="EstadoLabel" TextWrapping="Wrap"/>
   </StackPanel>

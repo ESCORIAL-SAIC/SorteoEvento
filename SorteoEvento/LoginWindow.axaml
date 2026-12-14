@@ -1,0 +1,12 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SorteoEvento.LoginWindow"
+        Title="Ingresar" Width="380" SizeToContent="Height" WindowStartupLocation="CenterOwner" CanResize="False">
+  <StackPanel Spacing="10" Margin="20">
+    <TextBox x:Name="UrlBox" Watermark="https://servidor"/>
+    <TextBox x:Name="UsuarioBox" Watermark="Usuario"/>
+    <TextBox x:Name="ClaveBox" Watermark="Clave" PasswordChar="*"/>
+    <Button x:Name="IngresarButton" Content="Ingresar" IsDefault="True" Click="Ingresar_Click"/>
+    <TextBlock x:Name="ErrorLabel" Foreground="Firebrick" TextWrapping="Wrap"/>
+  </StackPanel>
+</Window>
